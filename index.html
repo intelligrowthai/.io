@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliGrowth - Strategic AI Consulting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* DESIGN SYSTEM & PALETTE (Dark Theme) */
+        :root {
+            --accent-start: #3A65F8;
+            --accent-end: #29D0B4;
+            /* Cursor position variables */
+            --cursor-x: 50vw;
+            --cursor-y: 50vh;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #F3F4F6; /* Gray-100 */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Cursor spotlight effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(
+                600px circle at var(--cursor-x) var(--cursor-y),
+                rgba(58, 101, 248, 0.06),
+                transparent 80%
+            );
+            z-index: 100;
+            pointer-events: none;
+            transition: background 0.1s linear;
+        }
+
+        main, header, footer {
+            position: relative;
+            z-index: 2;
+        }
+        #background-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.25;
+        }
+        
+        #highlight-background-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, var(--accent-start), var(--accent-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cta-button {
+            transition: all 0.3s ease;
+            border-radius: 9999px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            background: linear-gradient(120deg, var(--accent-start), var(--accent-end));
+        }
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -10px rgba(58, 101, 248, 0.5);
+        }
+
+        .card, .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            border-radius: 1.5rem; /* Standardized border radius */
+        }
+        .card:hover, .feature-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-8px);
+        }
+
+        .card-popular {
+            position: relative;
+            border: 2px solid transparent;
+        }
+        .card-popular::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: conic-gradient(from 180deg at 50% 50%, var(--accent-start), var(--accent-end), var(--accent-start));
+            animation: rotate 4s linear infinite;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+            z-index: 1;
+        }
+        .card-popular:hover::before {
+            opacity: 1;
+        }
+        .card-popular .inner-content {
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: calc(1.5rem - 2px); 
+            position: relative;
+            z-index: 2;
+            height: 100%;
+        }
+        .popular-badge {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(to right, var(--accent-start), var(--accent-end));
+            z-index: 3; 
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .scroller {
+            -webkit-mask: linear-gradient(90deg, transparent, white 20%, white 80%, transparent);
+            mask: linear-gradient(90deg, transparent, white 20%, white 80%, transparent);
+        }
+        .scroller-inner {
+            display: flex;
+            width: max-content;
+            animation: scroll 60s linear infinite;
+        }
+        @keyframes scroll {
+          to {
+            transform: translateX(calc(-50%));
+          }
+        }
+        
+        .animate-on-scroll {
+            opacity: 0;
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in-up { transform: translateY(30px); }
+        .is-visible {
+            opacity: 1;
+            transform: translate(0, 0);
+        }
+
+        .scroll-wipe-text {
+            display: inline-block;
+            background-image: linear-gradient(to right, #F3F4F6 50%, #374151 51%); /* White to dark gray */
+            background-size: 200% 100%;
+            background-position: 100% 0;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            transition: background-position 0.1s ease-out;
+        }
+        
+        .deco-shape {
+            position: absolute;
+            border-radius: 9999px;
+            background: radial-gradient(circle, var(--accent-start) 0%, var(--accent-end) 100%);
+            filter: blur(60px);
+            opacity: 0.1;
+            z-index: -1;
+            transition: all 1s ease-in-out;
+        }
+        .is-visible .deco-shape {
+            opacity: 0.2;
+            transform: scale(1.1);
+        }
+
+        /* FAQ Accordion Styles */
+        .faq-item .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0, 1, 0, 1);
+        }
+        .faq-item.active .faq-answer {
+            max-height: 1000px; /* Large enough to not clip content */
+            transition: max-height 1s ease-in-out;
+        }
+        .faq-icon {
+            transition: transform 0.3s ease-out;
+        }
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+
+        /* NEW: Floating Chatbot Button Styles */
+        .chatbot-button {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 50;
+            width: 4rem;
+            height: 4rem;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+        .chatbot-button:hover {
+            transform: scale(1.1);
+            animation-play-state: paused;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(58, 101, 248, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(58, 101, 248, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(58, 101, 248, 0); }
+        }
+
+    </style>
+</head>
+
+<body class="overflow-x-hidden">
+    <canvas id="background-canvas"></canvas>
+
+    <!-- Header Section -->
+    <header class="fixed top-0 left-0 right-0 z-50 border-b border-gray-800/50 bg-black/50 backdrop-blur-lg transition-all duration-300">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold" aria-label="IntelliGrowth Home">
+                Intelli<span class="gradient-text">Growth</span>
+            </a>
+            <nav class="hidden md:flex space-x-8 items-center">
+                <a href="#why-us" class="text-gray-300 hover:text-white transition font-medium">Why Us</a>
+                <a href="#services" class="text-gray-300 hover:text-white transition font-medium">Our Method</a>
+                <a href="#testimonials" class="text-gray-300 hover:text-white transition font-medium">Client Stories</a>
+                <a href="#faq" class="text-gray-300 hover:text-white transition font-medium">FAQ</a>
+                <a href="#contact" class="text-white font-semibold px-6 py-2.5 cta-button">
+                    Get Started
+                </a>
+            </nav>
+            <button id="mobile-menu-button" class="md:hidden" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false">
+                <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden px-6 pb-4 bg-black/90 backdrop-blur-md border-t border-gray-800">
+             <a href="#why-us" class="block py-2 text-gray-300 hover:text-white transition">Why Us</a>
+             <a href="#services" class="block py-2 text-gray-300 hover:text-white transition">Our Method</a>
+             <a href="#testimonials" class="block py-2 text-gray-300 hover:text-white transition">Client Stories</a>
+             <a href="#faq" class="block py-2 text-gray-300 hover:text-white transition">FAQ</a>
+             <a href="#contact" class="block mt-2 text-center text-white font-semibold px-5 py-2.5 cta-button">
+                Get Started
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="pt-40 pb-24 relative overflow-hidden text-center">
+            <div class="container mx-auto px-6">
+                <div class="animate-on-scroll fade-in-up">
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+                        Unlock Your Business Potential with <span class="gradient-text">Strategic AI</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+                        We help Small and Medium-sized Businesses leverage Artificial Intelligence to boost efficiency, drive growth, and gain a competitive edge.
+                    </p>
+                    <a href="#services" class="text-white font-bold px-10 py-4 text-lg inline-block cta-button">
+                        Find Your AI Profile
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trusted By Section -->
+        <section class="py-24">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <p class="animate-on-scroll fade-in-up text-center text-sm text-gray-500 font-medium uppercase tracking-wider mb-12">Powering growth for businesses of all sizes</p>
+                <div class="scroller w-full overflow-hidden">
+                    <div class="scroller-inner">
+                        <img src="https://placehold.co/180x60/000000/808080?text=InnovateCo&font=inter" alt="InnovateCo" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <img src="https://placehold.co/180x60/000000/808080?text=Apex+Logistics&font=inter" alt="Apex Logistics" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <img src="https://placehold.co/180x60/000000/808080?text=QuantumLeap&font=inter" alt="QuantumLeap" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <img src="https://placehold.co/180x60/000000/808080?text=StellarBuild&font=inter" alt="StellarBuild" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <img src="https://placehold.co/180x60/000000/808080?text=Momentum&font=inter" alt="Momentum" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <img src="https://placehold.co/180x60/000000/808080?text=NovaSys&font=inter" alt="NovaSys" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <!-- Duplicated for seamless loop -->
+                        <img src="https://placehold.co/180x60/000000/808080?text=InnovateCo&font=inter" alt="InnovateCo" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <img src="https://placehold.co/180x60/000000/808080?text=Apex+Logistics&font=inter" alt="Apex Logistics" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <img src="https://placehold.co/180x60/000000/808080?text=QuantumLeap&font=inter" alt="QuantumLeap" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <img src="https://placehold.co/180x60/000000/808080?text=StellarBuild&font=inter" alt="StellarBuild" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <img src="https://placehold.co/180x60/000000/808080?text=Momentum&font=inter" alt="Momentum" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                        <img src="https://placehold.co/180x60/000000/808080?text=NovaSys&font=inter" alt="NovaSys" class="h-14 w-auto mx-8 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scroll Highlight Section -->
+        <section id="scroll-highlight-container" class="h-[250vh] relative">
+            <div class="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
+                <canvas id="highlight-background-canvas"></canvas>
+                <div class="text-center max-w-4xl mx-auto px-6 relative z-10">
+                    <h2 class="text-4xl md:text-5xl font-bold leading-tight">
+                        <span class="scroll-wipe-text">AI is complex.</span> <br>
+                        <span class="gradient-text"><span class="scroll-wipe-text">Your growth strategy shouldn't be.</span></span>
+                    </h2>
+                </div>
+            </div>
+        </section>
+
+        <!-- "Why Choose Us?" Section -->
+        <section id="why-us" class="py-24 relative overflow-hidden">
+             <div class="deco-shape" style="top: 10%; left: -10%; width: 400px; height: 400px;"></div>
+             <div class="deco-shape" style="bottom: 10%; right: -15%; width: 500px; height: 500px;"></div>
+             <div class="container mx-auto px-6 relative">
+                <div class="text-center mb-16 animate-on-scroll fade-in-up">
+                    <h2 class="text-3xl md:text-4xl font-bold">Your Partner in Practical AI</h2>
+                    <p class="text-gray-400 mt-3 max-w-2xl mx-auto leading-relaxed">We're not just consultants; we're builders who translate complex AI into simple, powerful results for your business.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                    <div class="text-center feature-card p-8 animate-on-scroll fade-in-up">
+                        <div class="flex items-center justify-center h-16 w-16 rounded-2xl bg-black/50 mx-auto mb-6 relative">
+                           <div class="absolute inset-0 bg-gradient-to-br from-blue-500 to-blue-400 opacity-20 rounded-2xl"></div>
+                           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" stroke="#3A65F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21V19C20 16.7909 18.2091 15 16 15H8C5.79086 15 4 16.7909 4 19V21" stroke="#29D0B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Human-Centric Approach</h3>
+                        <p class="text-gray-400">We focus on your unique challenges and build solutions that work for your team, not the other way around.</p>
+                    </div>
+                    <div class="text-center feature-card p-8 animate-on-scroll fade-in-up" style="transition-delay: 150ms;">
+                         <div class="flex items-center justify-center h-16 w-16 rounded-2xl bg-black/50 mx-auto mb-6 relative">
+                            <div class="absolute inset-0 bg-gradient-to-br from-teal-500 to-teal-400 opacity-20 rounded-2xl"></div>
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 8V16" stroke="#29D0B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 12H8" stroke="#3A65F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="10" stroke="#F3F4F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Transparent Flat-Rate Pricing</h3>
+                        <p class="text-gray-400">No hidden fees or confusing retainers. You know the full cost and the exact deliverables from day one.</p>
+                    </div>
+                    <div class="text-center feature-card p-8 animate-on-scroll fade-in-up" style="transition-delay: 300ms;">
+                         <div class="flex items-center justify-center h-16 w-16 rounded-2xl bg-black/50 mx-auto mb-6 relative">
+                            <div class="absolute inset-0 bg-gradient-to-br from-purple-500 to-purple-400 opacity-20 rounded-2xl"></div>
+                           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 13L9 19L21 7" stroke="#3A65F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20.5C16.6944 20.5 20.5 16.6944 20.5 12C20.5 7.30558 16.6944 3.5 12 3.5C7.30558 3.5 3.5 7.30558 3.5 12" stroke="#29D0B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">Focused on Your Growth</h3>
+                        <p class="text-gray-400">Our success is measured by your ROI. We implement systems designed to save time, cut costs, and drive revenue.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section / AI Profiles -->
+        <section id="services" class="py-24 relative bg-gray-900/50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16 animate-on-scroll fade-in-up">
+                    <h2 class="text-3xl md:text-4xl font-bold">What's Your Business's AI Profile?</h2>
+                    <p class="text-gray-400 mt-3 max-w-2xl mx-auto leading-relaxed">Every business is unique. Find the pathway that matches your current needs and future ambitions.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="card p-2 flex flex-col text-center items-center animate-on-scroll fade-in-up">
+                         <div class="w-full p-8 flex flex-col h-full">
+                            <h3 class="text-2xl font-bold">The Digital Pioneer</h3>
+                            <p class="text-gray-400 my-4 flex-grow">Perfect for existing businesses. We'll redesign your current website, infusing it with cutting-edge AI features and a modern, dynamic aesthetic.</p>
+                            <div class="my-4"><span class="text-4xl font-bold">$599</span> <span class="text-gray-500">Flat Rate</span></div>
+                            <a href="https://www.paypal.com/ncp/payment/3H2QQ4YUBTTXQ" target="_blank" class="w-full mt-auto text-center bg-white/10 text-white font-semibold py-3 px-6 rounded-full transition hover:bg-white/20 text-lg">Become a Pioneer</a>
+                        </div>
+                    </div>
+                    <div class="card card-popular p-0 flex flex-col text-center items-center animate-on-scroll fade-in-up" style="transition-delay: 150ms;">
+                         <div class="popular-badge font-bold py-2 px-5 rounded-full text-sm">Most Popular</div>
+                         <div class="inner-content p-8 flex flex-col h-full w-full">
+                            <h3 class="text-2xl font-bold">The Automation Architect</h3>
+                            <p class="text-gray-400 my-4 flex-grow">For businesses ready to scale. Get your website, chatbot, plus custom-built automations and an AI agent to handle your core operational tasks.</p>
+                            <div class="my-4"><span class="text-4xl font-bold">$2,499</span> <span class="text-gray-500">Flat Rate</span></div>
+                            <a href="https://www.paypal.com/ncp/payment/8BBN3LNAQ8FLE" target="_blank" class="w-full mt-auto text-center text-black font-semibold py-3 px-6 rounded-full cta-button text-lg">Become an Architect</a>
+                        </div>
+                    </div>
+                    <div class="card p-2 flex flex-col text-center items-center animate-on-scroll fade-in-up" style="transition-delay: 300ms;">
+                        <div class="w-full p-8 flex flex-col h-full">
+                            <h3 class="text-2xl font-bold">The Strategic Visionary</h3>
+                            <p class="text-gray-400 my-4 flex-grow">Your dedicated AI partner. Get everything in the Automation Architect package, plus a 3-month partnership with weekly optimizations to ensure you're always ahead.</p>
+                            <div class="my-4"><span class="text-4xl font-bold">$4,999</span> <span class="text-gray-500">Flat Rate</span></div>
+                            <a href="https://www.paypal.com/ncp/payment/65WZRVC8WL5QC" target="_blank" class="w-full mt-auto text-center bg-white/10 text-white font-semibold py-3 px-6 rounded-full transition hover:bg-white/20 text-lg">Become a Visionary</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Testimonials Section -->
+        <section id="testimonials" class="py-24 relative">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16 animate-on-scroll fade-in-up">
+                    <h2 class="text-3xl md:text-4xl font-bold">Don't just take our word for it.</h2>
+                    <p class="text-gray-400 mt-3 leading-relaxed">See how we've helped other business owners find clarity and growth.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+                    <div class="card p-8 animate-on-scroll fade-in-up flex flex-col">
+                         <p class="text-gray-300 mb-6 flex-grow">"I was skeptical about AI, thinking it was too complex for my small business. The 'Digital Pioneer' package was the perfect entry point. The new website is incredible, and the chatbot is already booking appointments for me. It's like having a new employee!"</p>
+                        <div class="flex items-center space-x-4 mt-auto">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=128&q=80" alt="Profile picture of Sarah Chen" class="w-14 h-14 rounded-full object-cover">
+                            <div>
+                                <div class="font-bold text-lg">Sarah Chen</div>
+                                <div class="text-sm text-gray-400">Founder of Crafty Co.</div>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="card p-8 animate-on-scroll fade-in-up flex flex-col" style="transition-delay: 150ms;">
+                         <p class="text-gray-300 mb-6 flex-grow">"The 'Automation Architect' plan was a game-changer. IntelliGrowth automated our invoicing and follow-ups, saving me at least 10 hours a week. I can now focus on training clients instead of paperwork. The ROI was visible in the first month."</p>
+                        <div class="flex items-center space-x-4 mt-auto">
+                             <img src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=128&q=80" alt="Profile picture of David Rodriguez" class="w-14 h-14 rounded-full object-cover">
+                            <div>
+                                <div class="font-bold text-lg">David Rodriguez</div>
+                                <div class="text-sm text-gray-400">Owner of Peak Performance Gym</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card p-8 animate-on-scroll fade-in-up flex flex-col" style="transition-delay: 300ms;">
+                         <p class="text-gray-300 mb-6 flex-grow">"Working with them on the 'Strategic Visionary' partnership felt like having a CTO on our team. The constant optimizations kept us ahead of the curve. Our efficiency has skyrocketed, and we've uncovered new revenue streams we never knew existed."</p>
+                        <div class="flex items-center space-x-4 mt-auto">
+                             <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=128&q=80" alt="Profile picture of Michael Jones" class="w-14 h-14 rounded-full object-cover">
+                            <div>
+                                <div class="font-bold text-lg">Michael Jones</div>
+                                <div class="text-sm text-gray-400">CEO of Innovate Solutions</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- FAQ Section -->
+        <section id="faq" class="py-24 relative overflow-hidden">
+            <div class="deco-shape" style="top: 5%; left: 5%; width: 300px; height: 300px; opacity: 0.05;"></div>
+            <div class="deco-shape" style="bottom: 5%; right: 5%; width: 300px; height: 300px; opacity: 0.05;"></div>
+            <div class="container mx-auto px-6 relative">
+                <div class="text-center mb-16 animate-on-scroll fade-in-up">
+                    <h2 class="text-3xl md:text-4xl font-bold">Frequently Asked Questions</h2>
+                    <p class="text-gray-400 mt-3 max-w-2xl mx-auto leading-relaxed">Have questions? We've got answers. Here are some of the most common things we get asked.</p>
+                </div>
+                <div class="max-w-3xl mx-auto space-y-4 animate-on-scroll fade-in-up">
+                    <!-- FAQ Item 1 -->
+                    <div class="faq-item card rounded-2xl overflow-hidden">
+                        <button class="faq-question w-full text-left flex justify-between items-center p-6">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-xl bg-gray-800/50 text-blue-400">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                </div>
+                                <span class="text-lg font-semibold">What kind of businesses do you typically work with?</span>
+                            </div>
+                            <div class="faq-icon text-gray-400 flex-shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            </div>
+                        </button>
+                        <div class="faq-answer">
+                            <p class="px-6 pb-6 text-gray-400 pl-22">We specialize in helping Small to Medium-sized Businesses (SMBs) across various industries, from local service providers and e-commerce stores to growing startups. If you're ambitious and looking to leverage technology for a competitive edge, we're a great fit.</p>
+                        </div>
+                    </div>
+                    <!-- FAQ Item 2 -->
+                    <div class="faq-item card rounded-2xl overflow-hidden">
+                        <button class="faq-question w-full text-left flex justify-between items-center p-6">
+                             <div class="flex items-center space-x-4">
+                                <div class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-xl bg-gray-800/50 text-teal-400">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01M12 6v-1m0 1H9m3 0h3m-3 18a9 9 0 110-18 9 9 0 010 18zm-3-4a3 3 0 013-3h.01M12 16a3 3 0 003-3h-.01"></path></svg>
+                                </div>
+                                <span class="text-lg font-semibold">Is AI really affordable for a small business?</span>
+                            </div>
+                            <div class="faq-icon text-gray-400 flex-shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            </div>
+                        </button>
+                        <div class="faq-answer">
+                            <p class="px-6 pb-6 text-gray-400 pl-22">Absolutely. That's our core mission! We focus on delivering high-return, practical AI solutions with transparent, flat-rate pricing. Our packages are designed to provide a clear ROI by saving you time, reducing costs, and increasing your lead capture, making it an investment that pays for itself.</p>
+                        </div>
+                    </div>
+                    <!-- FAQ Item 3 -->
+                    <div class="faq-item card rounded-2xl overflow-hidden">
+                        <button class="faq-question w-full text-left flex justify-between items-center p-6">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-xl bg-gray-800/50 text-purple-400">
+                                   <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                                <span class="text-lg font-semibold">How long does the implementation process take?</span>
+                            </div>
+                            <div class="faq-icon text-gray-400 flex-shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            </div>
+                        </button>
+                        <div class="faq-answer">
+                            <p class="px-6 pb-6 text-gray-400 pl-22">Timelines vary depending on the package. The 'Digital Pioneer' can be launched in as little as 1-2 weeks. The 'Automation Architect' typically takes 3-4 weeks due to the custom automation work. We establish a clear timeline for every project during the proposal stage.</p>
+                        </div>
+                    </div>
+                     <!-- FAQ Item 4 -->
+                    <div class="faq-item card rounded-2xl overflow-hidden">
+                        <button class="faq-question w-full text-left flex justify-between items-center p-6">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-xl bg-gray-800/50 text-yellow-400">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                                </div>
+                                <span class="text-lg font-semibold">I'm not technical at all. Is this service for me?</span>
+                            </div>
+                            <div class="faq-icon text-gray-400 flex-shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            </div>
+                        </button>
+                        <div class="faq-answer">
+                            <p class="px-6 pb-6 text-gray-400 pl-22">Definitely. We handle all the technical complexities so you can focus on running your business. Our process is designed to be completely hands-off for you. We explain everything in simple terms and deliver a finished product that's easy to use and immediately valuable.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-24 relative bg-black/20 overflow-hidden">
+            <div class="deco-shape" style="top: -20%; left: -20%; width: 600px; height: 600px;"></div>
+            <div class="deco-shape" style="bottom: -30%; right: -20%; width: 700px; height: 700px;"></div>
+            <div class="container mx-auto px-6 relative">
+                <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+                    <div class="animate-on-scroll fade-in-up">
+                        <h2 class="text-3xl md:text-4xl font-bold mb-4">Let's build your AI-powered future.</h2>
+                        <p class="text-lg text-gray-400 mb-8 leading-relaxed">It all starts with a simple conversation. Tell us about your business, and we'll help you find the perfect path to automated growth. No pressure, just possibilities.</p>
+                        <ul class="space-y-6">
+                            <li class="flex items-start">
+                                <div class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-xl bg-gray-800/50 text-blue-400 mr-4">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Free Consultation</h4>
+                                    <p class="text-gray-400">A brief, no-pressure call to understand your business and goals.</p>
+                                </div>
+                            </li>
+                             <li class="flex items-start">
+                                <div class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-xl bg-gray-800/50 text-teal-400 mr-4">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Custom Strategy</h4>
+                                    <p class="text-gray-400">We'll send you a clear, flat-rate proposal with a tailored AI roadmap.</p>
+                                </div>
+                            </li>
+                             <li class="flex items-start">
+                                <div class="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-xl bg-gray-800/50 text-purple-400 mr-4">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-lg">Implementation & Growth</h4>
+                                    <p class="text-gray-400">We launch your new systems and provide full support for a seamless transition.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="animate-on-scroll fade-in-up" style="transition-delay: 150ms;">
+                        <form id="contact-form" action="https://github.us9.list-manage.com/subscribe/post?u=132131796a62edc26077f4d04&id=d92293ec71&f_id=004ae9e3f0" class="card p-8 sm:p-10">
+                            <div id="form-message" class="hidden mb-6 p-4 rounded-lg"></div>
+                            <div class="space-y-6">
+                                <div>
+                                    <label for="name" class="block text-gray-400 font-medium mb-2">Full Name</label>
+                                    <input type="text" id="name" name="FNAME" class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white" required>
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-gray-400 font-medium mb-2">Email Address</label>
+                                    <input type="email" id="email" name="EMAIL" class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white" required>
+                                </div>
+                                <div>
+                                    <label for="message" class="block text-gray-400 font-medium mb-2">Tell us a bit about your business goals...</label>
+                                    <textarea id="message" name="MESSAGE" rows="4" class="w-full px-4 py-3 bg-gray-900/50 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white" required></textarea>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full mt-8 text-white font-bold px-8 py-4 text-lg cta-button">
+                                Start the Conversation
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800">
+        <div class="container mx-auto px-6 py-8 text-center text-gray-400">
+            <a href="#" class="text-xl font-bold text-white mb-4 inline-block">
+                Intelli<span class="gradient-text">Growth</span>
+            </a>
+            <p>&copy; 2024 IntelliGrowth AI. All Rights Reserved.</p>
+            <p class="text-sm mt-2">Making AI Approachable for Ambitious Businesses.</p>
+        </div>
+    </footer>
+    
+    <!-- NEW: Floating Chatbot Button -->
+    <a href="https://ccw.goodcall.com/voice-interface/96f9a018-d0e2-48c9-913a-d4808059d7c1" target="_blank" class="chatbot-button" aria-label="Start a voice conversation">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+    </a>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- Cursor Spotlight ---
+        window.addEventListener('mousemove', (e) => {
+            document.documentElement.style.setProperty('--cursor-x', e.clientX + 'px');
+            document.documentElement.style.setProperty('--cursor-y', e.clientY + 'px');
+        });
+
+        // --- Animated Pixel Background ---
+        const canvas = document.getElementById('background-canvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const particleCount = 100;
+            const connectionDistance = 100;
+
+            const resizeCanvas = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            };
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.vx = (Math.random() - 0.5) * 0.5;
+                    this.vy = (Math.random() - 0.5) * 0.5;
+                    this.size = Math.random() * 1.5 + 1;
+                }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                }
+                draw() {
+                    ctx.fillStyle = 'rgba(41, 208, 180, 0.5)'; // Accent color
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
+            const initParticles = () => {
+                particles = [];
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            };
+            
+            const animateParticles = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                connectParticles();
+                requestAnimationFrame(animateParticles);
+            };
+
+            const connectParticles = () => {
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < connectionDistance) {
+                            ctx.strokeStyle = `rgba(58, 101, 248, ${1 - distance / connectionDistance})`; // Accent color
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            };
+
+            window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+        }
+
+        // --- Starfield Background for Highlight Section ---
+        const highlightCanvas = document.getElementById('highlight-background-canvas');
+        if (highlightCanvas) {
+            const hCtx = highlightCanvas.getContext('2d');
+            const numStars = 500;
+            let stars = [];
+            let speed = 2;
+
+            const resizeHighlightCanvas = () => {
+                highlightCanvas.width = highlightCanvas.offsetWidth;
+                highlightCanvas.height = highlightCanvas.offsetHeight;
+                stars = [];
+                for (let i = 0; i < numStars; i++) {
+                    stars.push({
+                        x: Math.random() * highlightCanvas.width,
+                        y: Math.random() * highlightCanvas.height,
+                        z: Math.random() * highlightCanvas.width
+                    });
+                }
+            };
+            
+            const drawStarfield = () => {
+                const centerX = highlightCanvas.width / 2;
+                const centerY = highlightCanvas.height / 2;
+                
+                hCtx.clearRect(0, 0, highlightCanvas.width, highlightCanvas.height);
+                hCtx.fillStyle = "rgba(255, 255, 255, 0.8)";
+                
+                stars.forEach(star => {
+                    star.z -= speed;
+                    if (star.z <= 0) {
+                        star.z = highlightCanvas.width;
+                        star.x = Math.random() * highlightCanvas.width;
+                        star.y = Math.random() * highlightCanvas.height;
+                    }
+
+                    const k = 128 / star.z;
+                    const px = (star.x - centerX) * k + centerX;
+                    const py = (star.y - centerY) * k + centerY;
+
+                    const size = (1 - star.z / highlightCanvas.width) * 2.5;
+                    hCtx.beginPath();
+                    hCtx.arc(px, py, size, 0, Math.PI * 2);
+                    hCtx.fill();
+                });
+                requestAnimationFrame(drawStarfield);
+            };
+
+            window.addEventListener('resize', resizeHighlightCanvas);
+            resizeHighlightCanvas();
+            drawStarfield();
+        }
+
+
+        // --- Mobile Menu Toggle ---
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const navLinks = document.querySelectorAll('#mobile-menu a');
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // --- General Scroll Animations ---
+        const animatedElements = document.querySelectorAll('.animate-on-scroll');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        animatedElements.forEach(el => { observer.observe(el); });
+
+        // --- Scroll Wipe Text Highlight ---
+        const highlightContainer = document.getElementById('scroll-highlight-container');
+        if (highlightContainer) {
+            const wordsToHighlight = Array.from(highlightContainer.querySelectorAll('.scroll-wipe-text'));
+            window.addEventListener('scroll', () => {
+                const rect = highlightContainer.getBoundingClientRect();
+                const scrollableHeight = highlightContainer.scrollHeight - window.innerHeight;
+                if (scrollableHeight <= 0) return;
+
+                const progress = -rect.top / scrollableHeight;
+                const clampedProgress = Math.max(0, Math.min(1, progress));
+
+                const animationStart = 0.20;
+                const animationEnd = 0.60;
+                const animationProgress = Math.max(0, Math.min(1, (clampedProgress - animationStart) / (animationEnd - animationStart)));
+                
+                const backgroundPosition = 100 - (animationProgress * 100);
+                
+                if(highlightCanvas) {
+                    highlightCanvas.getContext('2d').__speed = 0.1 + (animationProgress * 10);
+                }
+                
+                wordsToHighlight.forEach(word => {
+                   requestAnimationFrame(() => {
+                       word.style.backgroundPosition = `${backgroundPosition}% 0`;
+                   });
+                });
+            }, { passive: true });
+        }
+
+        // --- FAQ Accordion Logic ---
+        const faqItems = document.querySelectorAll('.faq-item');
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+            question.addEventListener('click', () => {
+                const currentlyActive = document.querySelector('.faq-item.active');
+                if (currentlyActive && currentlyActive !== item) {
+                    currentlyActive.classList.remove('active');
+                }
+                item.classList.toggle('active');
+            });
+        });
+
+        // --- Contact Form Submission ---
+        const contactForm = document.getElementById('contact-form');
+        const formMessage = document.getElementById('form-message');
+
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // Prevent the default form submission
+
+            const formData = new FormData(contactForm);
+            let url = contactForm.getAttribute('action');
+
+            // Check if the URL is still the placeholder
+            if (!url || url.includes('PASTE_YOUR_MAILCHIMP_ACTION_URL_HERE')) {
+                formMessage.textContent = 'Form not configured by site owner.';
+                formMessage.className = 'p-4 rounded-lg bg-red-500/20 text-red-300';
+                formMessage.classList.remove('hidden');
+                return;
+            }
+
+            // Modify URL for JSONP
+            url = url.replace('/post?', '/post-json?') + '&c=?';
+
+            // Create a unique callback function name to avoid conflicts
+            const callbackName = 'jsonp_callback_' + Math.round(100000 * Math.random());
+
+            // Create a script element
+            const script = document.createElement('script');
+            
+            // Define the callback function that Mailchimp will call
+            window[callbackName] = function(data) {
+                // Clean up: remove the callback function and the script tag
+                delete window[callbackName];
+                document.body.removeChild(script);
+
+                // Handle Mailchimp's response
+                if (data.result === 'success') {
+                    formMessage.textContent = "Thank you! An email will be sent your way shortly.";
+                    formMessage.className = 'p-4 rounded-lg bg-green-500/20 text-green-300';
+                    contactForm.reset();
+                } else {
+                    // You can customize the error message based on data.msg
+                    formMessage.textContent = "An error occurred. Please try again.";
+                    formMessage.className = 'p-4 rounded-lg bg-red-500/20 text-red-300';
+                }
+                formMessage.classList.remove('hidden');
+                 setTimeout(() => { formMessage.classList.add('hidden'); }, 6000);
+            };
+
+            // Append form data to the URL for the JSONP request
+            const params = new URLSearchParams(formData);
+            script.src = url.replace('&c=?', `&c=${callbackName}`) + '&' + params.toString();
+            
+            // Append the script to the body to make the request
+            document.body.appendChild(script);
+        });
+
+    });
+    </script>
+<!-- NEW MAILCHIMP SCRIPT -->
+<script id="mcjs">!function(c,h,i,m,p){m=c.createElement(h),p=c.getElementsByTagName(h)[0],m.async=1,m.src=i,p.parentNode.insertBefore(m,p)}(document,"script","https://chimpstatic.com/mcjs-connected/js/users/132131796a62edc26077f4d04/66cde54d22f7296988d1719bb.js");</script>
+</body>
+</html>
+
+
